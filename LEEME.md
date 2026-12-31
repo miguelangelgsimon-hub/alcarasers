@@ -20,7 +20,7 @@ Los dos móviles se conectan directamente con PeerJS 1.5.5 y un código de cuatr
 - Los partidos entre dos perfiles de la máquina no se juegan: su resultado es un sorteo al 50 %, igual en todos los móviles.
 
 ## Pruebas
-- `npm install` y `node pruebas/torneo.js cuentas`, `servidor`, `solo` o `movil`. Esta última necesita `PEER=<puerto>` y `node pruebas/servidor_peer.js <puerto> <carpeta node_modules con peer>` en marcha.
+- `npm install` y `node pruebas/torneo.js cuentas`, `servidor`, `solo`, `ausente` o `movil`. Esta última necesita `PEER=<puerto>` y `node pruebas/servidor_peer.js <puerto> <carpeta node_modules con peer>` en marcha.
 - `node pruebas/reglas.js`: marcador, tutorial, pistas y ojo de halcón.
 - `node pruebas/botes.js`: exactitud del punto de bote y casos límite de línea.
 - `node pruebas/tactil.js h` y `node pruebas/tactil.js v`: toques en horizontal y en vertical.

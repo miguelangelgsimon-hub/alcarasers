@@ -6,7 +6,8 @@ exports.abrir=async(op={})=>{const srv=http.createServer(async(q,r)=>{if(q.url.s
  const pag=async(ini)=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));if(ini)await p.addInitScript(ini);await p.goto(process.env.URL_REAL||'http://localhost:'+srv.address().port);await p.waitForFunction(()=>window.tenis&&tenis.s.P);return p};
  return{pag,errs,ctx,fin:async()=>{exports.need(!errs.length,'sin errores de JavaScript '+[...new Set(errs)].slice(0,4).join(' | '));await br.close();srv.close()}}};
 // Función de torneos con el servidor local de Netlify Blobs
-exports.funcion=async()=>{const {BlobsServer}=await import('@netlify/blobs/server'),{setEnvironmentContext}=await import('@netlify/blobs'),os=require('os');
+exports.funcion=async()=>{if(process.env.URL_REAL){const m=await import('../netlify/functions/torneo.mjs');return{...m,parar(){},fn:async q=>fetch(new URL('.netlify/functions/torneo'+new URL(q.url).search,process.env.URL_REAL),{method:q.method,...(q.method==='POST'?{body:await q.text()}:{})})}}
+ const {BlobsServer}=await import('@netlify/blobs/server'),{setEnvironmentContext}=await import('@netlify/blobs'),os=require('os');
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'torneo-')),s=new BlobsServer({directory:dir,token:'x',address:'127.0.0.1'});
  // El simulador no escribe de forma atómica (el servicio real sí): se le pone un turno
  let turno=Promise.resolve();const put=s.put.bind(s);s.put=r=>turno=turno.then(()=>put(r));const{port}=await s.start(),u=`http://127.0.0.1:${port}`;
