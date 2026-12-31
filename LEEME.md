@@ -13,7 +13,14 @@ Netlify sirve `web/` (`netlify.toml`), sin construir nada. Cada cambio subido a 
 ## Online
 Los dos móviles se conectan directamente con PeerJS 1.5.5 y un código de cuatro cifras. El servidor público de PeerJS (`0.peerjs.com`) solo los pone en contacto. Quien recibe la bola decide el bote y el punto.
 
+## Torneos
+- Liguilla (15 partidos) o dos grupos, semifinales y final (9 partidos). Desempate: victorias, diferencia de juegos, juegos ganados y sorteo.
+- Con dos o más personas, el torneo se guarda en Netlify Blobs a través de `netlify/functions/torneo.mjs` y se comparte con un código de cinco cifras. Cada resultado se escribe una sola vez. Quien tenga el código puede ver el torneo y enviar resultados.
+- Con una sola persona se guarda en su móvil y no necesita conexión.
+- Los partidos entre dos perfiles de la máquina no se juegan: su resultado es un sorteo al 50 %, igual en todos los móviles.
+
 ## Pruebas
+- `npm install` y `node pruebas/torneo.js cuentas`, `servidor`, `solo` o `movil`. Esta última necesita `PEER=<puerto>` y `node pruebas/servidor_peer.js <puerto> <carpeta node_modules con peer>` en marcha.
 - `node pruebas/reglas.js`: marcador, tutorial, pistas y ojo de halcón.
 - `node pruebas/botes.js`: exactitud del punto de bote y casos límite de línea.
 - `node pruebas/tactil.js h` y `node pruebas/tactil.js v`: toques en horizontal y en vertical.

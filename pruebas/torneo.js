@@ -1,0 +1,48 @@
+// Torneos. Uso: node pruebas/torneo.js cuentas|servidor|movil|solo [capturas]   («movil» necesita PEER=<puerto> con servidor_peer.js en marcha)
+const {need,abrir,correr,funcion}=require('./comun'),[parte,out]=process.argv.slice(2);
+const cuentas=async()=>{const F=await funcion(),a=await abrir(),p=await a.pag();const r=await p.evaluate(()=>{const X=tenis,bad=[],R=n=>Math.floor(Math.random()*n);let n=0,emp=0;const camp=Array(6).fill(0),sims=[];
+ for(let k=0;k<3000;k++){const ord=[0,1,2,3,4,5].sort(()=>Math.random()-.5),t={fmt:k%2,len:k%3,court:0,level:0,hum:Array.from({length:6},()=>R(2)),ord,seed:R(2**31-1)},res={};
+  let q,g=0;while((q=X.cuadro(t,res)).camp===null&&g++<20){for(const j of q.js.slice(0,t.fmt?3:5)){const i=q.js.indexOf(j);if(j.m.some(m=>m.r&&m.r.sim)&&q.js.slice(0,i).some(k=>k.m.some(m=>!m.r)))bad.push('simulado antes de tiempo')}
+   for(const m of q.all)if(!m.r&&m.a!==null&&m.b!==null&&(t.hum[m.a]||t.hum[m.b])){const s=X.simula({...t,seed:R(2**31-1)},m.id,m.a,m.b);res[m.id]={a:s.a,b:s.b,h:s.h,wo:0};if(sims.length<400)sims.push([res[m.id],t.len])}}
+  if(q.camp===null){bad.push('sin campeón');continue}camp[q.camp]++;n++;
+  if(JSON.stringify(X.cuadro(t,res))!==JSON.stringify(X.cuadro(JSON.parse(JSON.stringify(t)),JSON.parse(JSON.stringify(res)))))bad.push('no repetible');
+  const par=q.all.map(m=>[m.a,m.b].sort().join('-'));
+  if(t.fmt===0){if(q.all.length!==15||new Set(par).size!==15)bad.push('parejas liga');for(const j of q.js)if(new Set(j.m.flatMap(m=>[m.a,m.b])).size!==6)bad.push('jornada liga')}
+  else{if(q.all.length!==9||new Set(par.slice(0,6)).size!==6)bad.push('parejas grupos');const s=q.js[3].m.flatMap(m=>[m.a,m.b]);if(new Set(s).size!==4)bad.push('semis');for(const j of q.js.slice(0,3))if(new Set(j.m.flatMap(m=>[m.a,m.b])).size!==4)bad.push('jornada grupos')}
+  // comprobación independiente de la tabla
+  for(const tb of q.tb){let prev=null;for(const f of tb.f){let v=0,jf=0,jc=0,j=0;for(const m of q.all.filter(m=>/^[rg]/.test(m.id)))if(m.a===f.p||m.b===f.p){j++;const y=m.a===f.p?0:1;let d=0;for(const s of m.r.h){jf+=s[y];jc+=s[1-y];d+=s[y]>s[1-y]?1:-1}if(d>0)v++}
+    if(v!==f.g||jf!==f.jf||jc!==f.jc||j!==f.j)bad.push('tabla');const key=[v,jf-jc,jf,-t.ord.indexOf(f.p)];if(prev){const i=key.findIndex((x,i)=>x!==prev[i]);if(i>=0&&key[i]>prev[i])bad.push('orden');if(i===3)emp++}prev=key}}}
+ return{n,bad:[...new Set(bad)],emp,camp,sims}});
+ console.log('torneos',r.n,'| empates resueltos por sorteo',r.emp,'| campeones',r.camp.join(' '));need(r.n===3000&&!r.bad.length,'3000 torneos: cruces, tablas, orden y campeón correctos '+r.bad.join());
+ need(r.sims.every(([x,l])=>F.validaResultado(x,l)),'los marcadores simulados cumplen las reglas');await a.fin();await F.parar()};
+const servidor=async()=>{const F=await funcion(),post=async b=>{const r=await F.fn(new Request('http://x/',{method:'POST',body:typeof b==='string'?b:JSON.stringify(b)}));return[r.status,await r.json()]},get=async c=>{const r=await F.fn(new Request('http://x/?c='+c));return[r.status,await r.json()]};
+ const t={fmt:1,len:0,court:1,level:1,hum:[1,1,0,0,1,1],ord:[3,1,5,0,4,2],seed:77};const[s,{code}]=await post({op:'new',t});need(s===200&&/^\d{5}$/.test(code),'crea torneo '+code);
+ need((await get(code))[1].t.seed===77&&(await get('00000'))[0]===404&&(await get('../x'))[0]===400,'lee el torneo y rechaza códigos inexistentes o inválidos');
+ const v=i=>({op:'res',c:code,id:'g0',r:{a:3,b:1,h:[i%2?[3,1]:[2,3]],wo:0}}),rs=await Promise.all(Array.from({length:12},(_,i)=>post(v(i))));const f=(await get(code))[1].res.g0;
+ need(rs.every(x=>x[0]===200&&JSON.stringify(x[1].r)===JSON.stringify(f)),'12 envíos simultáneos y contradictorios: queda uno y todos reciben ese');
+ const mal=[{...v(1),id:'r3'},{...v(1),id:'../torneo'},{...v(1),id:'g1',r:{a:3,b:1,h:[[4,1]]}},{...v(1),id:'g1',r:{a:3,b:3,h:[[3,1]]}},{...v(1),id:'g1',r:{a:3,b:1,h:[[3,1],[3,0]]}},{op:'new',t:{...t,hum:[1,0,0,0,0,0]}},{op:'new',t:{...t,ord:[0,0,1,2,3,4]}},{op:'x'},'no json','x'.repeat(3000)];
+ const m=await Promise.all(mal.map(post));need(m.every(x=>x[0]>=400&&x[0]<500),'rechaza 10 envíos incorrectos '+m.map(x=>x[0]).join());need(Object.keys((await get(code))[1].res).length===1,'nada incorrecto se ha guardado');await F.parar()};
+const movil=async()=>{const F=await funcion();let corte=false;const a=await abrir({web:1,fn:q=>corte?new Response('{}',{status:503}):F.fn(q)}),b=await abrir({web:1,fn:F.fn}),ini=`window.PEER_CONF={host:'127.0.0.1',port:${+process.env.PEER},path:'/',secure:false,config:{iceServers:[]}}`;
+ const A=await a.pag(ini),B=await b.pag(ini),foto=(p,n)=>out&&p.screenshot({path:`${out}/${n}.png`});for(const p of[A,B])await p.click('#skipT');
+ await foto(A,'t_home');await A.click('#goTor');await foto(A,'t_lista');await A.click('#tNew');for(const i of[1,2,3,5])await A.click('#th'+i);await foto(A,'t_crear');await A.click('#tMake');await A.waitForSelector('#tv:not([hidden])');const code=(await A.textContent('#tvT')).match(/\d{5}/)[0];
+ await B.click('#goTor');await B.click('#tme4');for(const d of code)await B.click('#tk'+d);await B.waitForSelector('#tv:not([hidden])');need(true,'dos personas (Guille y Sergi) en el torneo '+code);await foto(B,'t_vista');
+ // cada uno juega sus partidos: se arranca el partido real y se fuerza el final del último punto
+ const fin=async(p,g)=>p.evaluate(g=>{const s=tenis.s;s.M.games=g?[2,1]:[1,2];s.M.pts=g?[3,0]:[0,3];s.S.next='award';s.S.win=g?0:1;tenis.hawkTest(null);tenis.finPunto()},g);
+ let red=0,maq=0,caida=0;for(let k=0;k<12;k++){const st=await A.evaluate(c=>{const x=tenis.T().d[c],q=tenis.cuadro(x.t,x.res);return{camp:q.camp,m:q.all.filter(m=>!m.r&&m.a!==null&&m.b!==null&&(x.t.hum[m.a]||x.t.hum[m.b])).map(m=>[m.id,m.a,m.b])}},code);if(st.camp!==null)break;
+  const m=st.m[0],hh=m[1]%4===0&&m[2]%4===0;need(!!m,'hay partido que jugar '+m);
+  // el que no ha jugado se entera por el servidor, en menos de 10 s
+  const quien=hh?[A,B]:[m.slice(1).includes(0)?A:B];for(const p of quien){await p.waitForFunction(id=>{const b=document.getElementById('tvPlay');return!b.hidden&&!document.getElementById('tv').hidden},m[0],{timeout:12000});await p.click('#tvPlay');await p.click('#sk6');if(!maq&&!red)await foto(p,'t_hab');await p.click('#play')}
+  if(hh){if(!red)await foto(A,'t_sala');await Promise.all([A,B].map(p=>p.waitForFunction(()=>tenis.s.N&&tenis.s.N.r.p,null,{timeout:15000})));red++;await Promise.all([fin(A,1),fin(B,0)])}
+  else{maq++;need(await quien[0].evaluate(()=>!tenis.s.N&&tenis.s.P[1].ai&&tenis.s.SF===tenis.COURTS[0]),'partido contra la máquina, en la pista del torneo');corte=!caida&&quien[0]===A;caida+=corte;await fin(quien[0],1)}
+  for(const p of quien){await p.waitForSelector('#stop:not([hidden])');need((await p.textContent('#resume'))==='Ver el torneo','final de '+m[0]);await p.click('#resume');await p.waitForSelector('#tv:not([hidden])')}
+  if(corte){await A.waitForTimeout(900);console.log('pendientes',await A.evaluate(()=>tenis.T().pend.length),'| aviso:',await A.textContent('#tvMsg'));need(await A.evaluate(()=>tenis.T().pend.length===1)&&/guardado|Sin conexión/.test(await A.textContent('#tvMsg')),'servidor caído: el resultado queda guardado en el móvil');corte=false;await A.waitForFunction(()=>tenis.T().pend.length===0,null,{timeout:12000});need(true,'y se envía solo al volver')}
+  for(const p of[A,B])await p.waitForFunction(([c,id])=>tenis.T().d[c].res[id],[code,m[0]],{timeout:12000})}
+ await A.waitForTimeout(300);const cs=await Promise.all([A,B].map(p=>p.evaluate(c=>{const x=tenis.T().d[c];return JSON.stringify(tenis.cuadro(x.t,x.res))},code)));need(cs[0]===cs[1]&&JSON.parse(cs[0]).camp!==null,'mismo cuadro y mismo campeón en los dos móviles');need(caida===1,'se ha probado la caída del servidor');console.log('partidos online',red,'contra la máquina',maq);
+ await B.waitForTimeout(8500);await foto(A,'t_final');await foto(B,'t_final_b');need(/Gana el torneo/.test(await B.textContent('#tvSub')),'se anuncia el campeón');await a.fin();await b.fin();await F.parar()};
+// Una persona contra cinco máquinas: sin servidor. También mide que cada pantalla cabe en un móvil pequeño, en horizontal y girada
+const solo=async()=>{for(const v of[0,1])for(const tf of[0,1]){const a=await abrir(v?{w:360,h:667,web:1}:{w:667,h:360,web:1}),p=await a.pag(),cabe=async id=>{const o=await p.evaluate(id=>{const e=document.getElementById(id);return[e.scrollHeight-e.clientHeight,e.scrollWidth-e.clientWidth]},id);console.log(id,'sobra',o.join('/'));return o};
+ await p.click('#skipT');await cabe('home');await p.click('#goTor');await cabe('tl');await p.click('#tNew');for(let i=1;i<6;i++)await p.click('#th'+i);await p.click('#tf'+tf);await p.click('#tc1');await cabe('tn');if(out)await p.screenshot({path:`${out}/solo_crear${v}${tf}.png`});await p.click('#tMake');await p.waitForSelector('#tv:not([hidden])');await cabe('tv');if(out)await p.screenshot({path:`${out}/solo${v}${tf}.png`});
+ if(!v)await a.ctx.setOffline(true);let n=0;while(n<6&&await p.isVisible('#tvPlay')){await p.click('#tvPlay');await p.click('#play');await p.evaluate(()=>{const s=tenis.s;s.M.games=[2,0];s.M.pts=[3,0];s.S.next='award';s.S.win=0;tenis.finPunto()});await p.click('#resume');n++}
+ need(n===(tf?4:5)&&/Gana el torneo Guille/.test(await p.textContent('#tvSub')),`torneo en solitario: ${n} partidos y campeón`);if(!v&&out)await p.screenshot({path:`${out}/solo_fin${tf}.png`});
+ await a.ctx.setOffline(false);await p.reload();await p.click('#goTor');need(/ganó Guille/.test(await p.textContent('#tList')),'se conserva al cerrar el juego');await a.fin()}};
+correr(async()=>{await({solo,cuentas,servidor,movil})[parte]();process.exit(0)});

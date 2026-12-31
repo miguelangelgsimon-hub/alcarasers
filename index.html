@@ -38,7 +38,7 @@ button:disabled{opacity:.32;cursor:default}
 .sheet{position:absolute;inset:0;overflow:auto;display:grid;padding:8px 12px}
 .sheet>div{margin:auto;width:min(760px,100%);background:#fff;border-radius:12px;padding:12px 18px}
 #home{padding:0;display:block;pointer-events:none}
-#home>div{pointer-events:auto;margin:0;width:min(320px,46%);min-height:100%;border-radius:0;padding:18px 24px;display:flex;flex-direction:column;justify-content:center;gap:9px}
+#home>div{pointer-events:auto;margin:0;width:min(320px,46%);min-height:100%;border-radius:0;padding:12px 24px;display:flex;flex-direction:column;justify-content:center;gap:9px}
 #home p{margin:0 0 4px}
 h1{font-size:40px;line-height:1.05;margin:0;font-weight:700}
 h2{font-size:22px;line-height:1.1;margin:0;font-weight:700}
@@ -54,8 +54,12 @@ h3{font-size:16px;font-weight:700;margin:8px 0 4px}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
 #skTxt{margin:6px 0 0;min-height:22px}
 #code{font-size:58px;line-height:1.1;font-weight:700;letter-spacing:.12em;font-variant-numeric:tabular-nums;margin:2px 0}
-#typed{font-size:34px;line-height:44px;font-weight:700;letter-spacing:.2em;background:var(--soft);border-radius:7px;text-align:center;height:44px;font-variant-numeric:tabular-nums}
-#keys{margin-top:6px}#netMsg{margin:8px 0 0;min-height:22px;font-weight:600}
+#keys{margin-top:6px}#netMsg,.msg{margin:8px 0 0;min-height:22px;font-weight:600}
+#typed,.typed{font-size:34px;line-height:44px;font-weight:700;letter-spacing:.2em;background:var(--soft);border-radius:7px;text-align:center;height:44px;font-variant-numeric:tabular-nums}
+#tList button{display:block;width:100%;margin-bottom:6px;text-align:left}#tHum small{font-size:14px}
+.msg:empty{display:none}#tvSub{margin:4px 0 6px}#tvSub b{color:var(--go)}#tvTabs button{min-height:40px;padding:2px 4px;font-size:15px}
+#tvTab table{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px;line-height:1.15}#tvTab th,#tvTab td{padding:4px 3px;text-align:right;font-variant-numeric:tabular-nums;border-bottom:1px solid #d5dee5}#tvTab th:first-child,#tvTab td:first-child{text-align:left}#tvTab tr.yo td{font-weight:700;color:var(--go)}#tvTab tr.pasa td:first-child::after{content:' · pasa';font-weight:500}
+.mt{display:flex;align-items:center;gap:8px;padding:5px 9px;margin-top:6px;background:var(--soft);border-radius:7px;min-height:44px;line-height:1.15}.mt span{flex:1}.mt small{display:block;font-size:14px}.mt.yo{background:#fbe6dc}.mt button{background:#fff;padding:4px 9px}
 </style>
 </head>
 <body>
@@ -72,6 +76,7 @@ h3{font-size:16px;font-weight:700;margin:8px 0 4px}
   <p id="hello">Tenis con un dedo para golpear y otro para correr.</p>
   <button class="go" id="goAI">Contra la máquina</button>
   <button class="go" id="goNet">Online</button>
+  <button class="go" id="goTor">Torneo</button>
   <div class="row"><button id="goTut">Tutorial</button><button id="goSet">Ajustes</button></div>
   <claude-share></claude-share>
 </div></div>
@@ -89,17 +94,38 @@ h3{font-size:16px;font-weight:700;margin:8px 0 4px}
   <div><h3 id="fmtT">Partido</h3><div class="grid seg" style="--n:3" data-k="fmt"></div></div></div>
 </div></div>
 <div class="sheet" id="s2" hidden><div>
-  <div class="bar"><button data-go="s1">Volver</button><h2>Pista y habilidad</h2><button class="go" id="play">Jugar</button></div>
-  <h3 id="courtT">Pista</h3><div class="grid court" style="--n:3" id="courts"></div>
+  <div class="bar"><button id="s2B">Volver</button><h2 id="s2T">Pista y habilidad</h2><button class="go" id="play">Jugar</button></div>
+  <div id="courtBox"><h3 id="courtT">Pista</h3><div class="grid court" style="--n:3" id="courts"></div></div>
   <h3>Tu habilidad para este partido, solo una</h3><div class="grid seg" style="--n:4" data-k="sk"></div>
   <p id="skTxt"></p>
 </div></div>
 <div class="sheet" id="net" hidden><div>
-  <div class="bar"><button id="netBack">Volver</button><h2>Partido online</h2><claude-share></claude-share></div>
+  <div class="bar"><button id="netBack">Volver</button><h2 id="netT">Partido online</h2><claude-share></claude-share></div>
   <div class="cols">
-    <div><h3>Crea un partido</h3><button class="go" id="mkCode" style="width:100%">Crear código</button><div id="code"></div><p id="netMsg" role="status"></p><button class="go" id="netGo" style="width:100%" hidden>Empezar</button></div>
+    <div><h3 id="netH">Crea un partido</h3><button class="go" id="mkCode" style="width:100%">Crear código</button><div id="code"></div><p id="netMsg" role="status"></p><button class="go" id="netGo" style="width:100%" hidden>Empezar</button></div>
     <div id="joinBox"><h3>O únete con un código</h3><div id="typed"></div><div class="grid" id="keys" style="--n:4"></div></div>
   </div>
+</div></div>
+<div class="sheet" id="tl" hidden><div>
+  <div class="bar"><button data-go="home">Volver</button><h2>Torneo de los seis</h2><button class="go" id="tNew">Crear torneo</button></div>
+  <h3>¿Quién eres?</h3><div class="grid people" style="--n:6" data-k="me"></div>
+  <div class="cols"><div><h3>Tus torneos</h3><div id="tList"></div></div>
+  <div><h3>Entrar con el código de un torneo</h3><div id="tTyped" class="typed"></div><div class="grid" id="tKeys" style="--n:6;margin-top:6px"></div></div></div>
+  <p id="tMsg" class="msg" role="status"></p>
+</div></div>
+<div class="sheet" id="tn" hidden><div>
+  <div class="bar"><button data-go="tl">Volver</button><h2>Crear torneo</h2><button class="go" id="tMake">Crear</button></div>
+  <h3>Quién juega cada perfil</h3><div class="grid people" style="--n:6" id="tHum"></div>
+  <div class="cols"><div><h3>Formato</h3><div class="grid seg" style="--n:2" data-k="tf"></div></div><div><h3>Pista</h3><div class="grid seg" style="--n:3" data-k="tc"></div></div>
+  <div><h3>Cada partido</h3><div class="grid seg" style="--n:3" data-k="tp"></div></div><div><h3>Nivel de la máquina</h3><div class="grid seg" style="--n:3" data-k="tn"></div></div></div>
+  <p id="tnMsg" class="msg" role="status"></p>
+</div></div>
+<div class="sheet" id="tv" hidden><div>
+  <div class="bar"><button id="tvBack">Volver</button><h2 id="tvT"></h2><button class="go" id="tvPlay"></button></div>
+  <p id="tvSub"></p>
+  <div class="grid" id="tvTabs"></div>
+  <div class="cols" style="grid-template-columns:minmax(0,10fr) minmax(0,11fr)"><div id="tvTab"></div><div id="tvM"></div></div>
+  <p id="tvMsg" class="msg" role="status"></p>
 </div></div>
 <div class="sheet" id="set" hidden><div>
   <div class="bar"><button data-go="home">Volver</button><h2>Ajustes</h2></div>
@@ -206,12 +232,14 @@ const S={pid:0};      // punto en curso
 const joy={on:false,id:null,x:0,y:0,bx:0,by:0,dx:0,dy:0},sw={id:null,pts:[],used:false,fade:0};
 const keys={};
 const $=i=>document.getElementById(i);
-const lev=()=>T?{...LEVELS[0],ts:.62}:LEVELS[demo||N?1:cfg.level];
+// En un partido de torneo mandan la pista, el formato y el nivel del torneo
+let TM=null;const opt=k=>TM&&TM.o[k]!==undefined?TM.o[k]:cfg[k];
+const lev=()=>T?{...LEVELS[0],ts:.62}:LEVELS[demo||N?1:opt('level')];
 const who=i=>PEOPLE[P[i].id];
 
 /* ---------- Marcador ---------- */
 function newMatch(srv){M={pts:[0,0],games:[0,0],sets:[0,0],hist:[],srv:srv??(Math.random()<.5?0:1),tb:false,tb0:0,over:null}}
-const fmt=()=>N&&N.cfg?N.cfg.fmt:cfg.fmt;
+const fmt=()=>N&&N.cfg?N.cfg.fmt:opt('fmt');
 function award(w){
   M.pts[w]++;const l=1-w,a=M.pts[w],b=M.pts[l];
   if(M.tb){
@@ -381,7 +409,7 @@ function contact(p,i){
 }
 function aiShot(i){
   const lv=lev(),o=P[1-i],p=P[i];
-  const tx=Math.random()<.35+.2*(demo?1:cfg.level)?(o.x>0?-1:1)*rnd(1.6,3.3):rnd(-2.6,2.6);
+  const tx=Math.random()<.35+.2*(demo?1:opt('level'))?(o.x>0?-1:1)*rnd(1.6,3.3):rnd(-2.6,2.6);
   const tired=1+clamp(Math.hypot(p.vx,p.vy)/lv.v,0,1)*.5,back=Math.abs(o.y)>L-1;
   if(back&&S.rally>1&&Math.random()<(has(p,'Dejadas')?.2:.04))return{drop:true,tx,sx:.5,depth:3,sd:1,speed:13,sp:-.7,ss:0,err:0};
   const sl=Math.random()<.12;p.net=has(p,'Voleas')&&(p.net||Math.random()<.4);
@@ -748,11 +776,15 @@ function lobby(s,peers){
   if(!s.started||M.over!==null)netUI();
 }
 function netUI(){const s=sess,o=s&&s.st&&s.peer?s.st:null;$('netGo').hidden=true;if(!s||!s.room)return;
+  if(TM){const ri=TM.o.rival; // partido de torneo: sin código, empieza solo cuando están los dos
+    if(!o)return netMsg(`Esperando a ${PEOPLE[ri].n}. Tiene que entrar en el torneo y pulsar «Jugar».`);
+    if(int(o.me,6)!==ri)return netMsg(`Ha entrado ${PEOPLE[int(o.me,6)].n}, pero este partido es contra ${PEOPLE[ri].n}.`);
+    netMsg('Los dos estáis listos. Empieza el partido…');if(s.host&&!s.started&&s.room)hostStart();return}
   if(s.host){$('code').textContent=s.code;
     if(!o)return netMsg('Dale este código a tu rival. Esperando…');
     const same=int(o.me,6)===cfg.me;netMsg(same?`Los dos habéis elegido a ${PEOPLE[cfg.me].n}. Uno tiene que cambiar.`:`${PEOPLE[int(o.me,6)].n} está en la sala.`);$('netGo').hidden=same;
   }else netMsg(o?`En la sala de ${PEOPLE[int(o.me,6)].n}. Esperando a que empiece…`:'No hay ningún partido con ese código. Compruébalo o espera a que tu rival lo cree.')}
-function hostStart(){const s=sess;if(!s||!s.peer)return;const g={id:(Date.now()%1e9)|0,c:cfg.court,f:cfg.fmt,s:Math.random()<.5?0:1};s.put({start:g});startNet(s,{id:g.id,court:g.c,fmt:g.f,srv:g.s})}
+function hostStart(){const s=sess;if(!s||!s.peer)return;const g={id:(Date.now()%1e9)|0,c:opt('court'),f:opt('fmt'),s:Math.random()<.5?0:1};s.put({start:g});startNet(s,{id:g.id,court:g.c,fmt:g.f,srv:g.s})}
 function startNet(s,c){
   s.started=true;demo=false;paused=false;T=null;hawk=null;const o=s.st;
   P=[mk(cfg.me,1,false,cfg.sk),mk(int(o.me,6),-1,false,int(o.sk,8))];P[1].rem=true;marks.length=0;setCourt(c.court);S.pid=c.id%1e6*1000; // numeración propia de cada partido: ignora restos del anterior
@@ -783,6 +815,90 @@ function startNet(s,c){
   N.recv(o);newMatch(c.srv);showGame();setupServe();
 }
 
+/* ---------- Torneo: cuentas ----------
+   t={fmt:0 liguilla|1 grupos, len, court, level, hum:[6], ord:[sorteo], seed}; res={id:{a,b,h:[[juegos a,juegos b],...],wo}} */
+const T_IDS=['Liguilla','Grupos y final'];
+// Azar repetible: los partidos entre máquinas salen iguales en todos los móviles
+function azar(seed,txt){let h=seed>>>0;for(const c of txt)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return()=>{h=(h+0x6D2B79F5)>>>0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function simula(t,id,a,b){const r=azar(t.seed,id+a+b),w=r()<.5?0:1,set=k=>{const s=t.len===0?[3,Math.floor(r()*3)]:[[6,1],[6,2],[6,3],[6,4],[7,5],[7,6]][Math.floor(r()*6)];return k?[s[1],s[0]]:s};
+  const h=t.len<2?[set(w)]:r()<.5?[set(w),set(w)]:r()<.5?[set(w),set(1-w),set(w)]:[set(1-w),set(w),set(w)];return{a,b,h,wo:0,sim:1}}
+const gana=r=>{let n=0;for(const s of r.h)n+=s[0]>s[1]?1:-1;return n>0?r.a:r.b};
+function cuadro(t,res){
+  let ab=true; // los partidos entre máquinas de una jornada salen cuando han acabado las jornadas anteriores
+  const o=t.ord,mt=(id,a,b,la,lb)=>{const m={id,a,b,la,lb,r:null};if(a===null||b===null)return m;const q=res[id];
+    if(q&&q.a===a&&q.b===b)m.r=q;else if(ab&&!t.hum[a]&&!t.hum[b])m.r=simula(t,id,a,b);return m};
+  const tabla=(ps,ms)=>{const f=ps.map(p=>({p,j:0,g:0,jf:0,jc:0}));for(const m of ms)if(m.r){const w=gana(m.r);for(const[p,k]of[[m.a,0],[m.b,1]]){const x=f.find(q=>q.p===p);x.j++;if(w===p)x.g++;for(const s of m.r.h){x.jf+=s[k];x.jc+=s[1-k]}}}
+    return f.sort((x,y)=>y.g-x.g||(y.jf-y.jc)-(x.jf-x.jc)||y.jf-x.jf||o.indexOf(x.p)-o.indexOf(y.p))};
+  if(t.fmt===0){ // todos contra todos, método del círculo: 5 jornadas de 3
+    const js=[],all=[];let n=0,c=[0,1,2,3,4,5];for(let j=0;j<5;j++){const ms=[0,1,2].map(i=>{const x=o[c[i]],y=o[c[5-i]];return mt('r'+n++,x,y)});ab=ab&&ms.every(m=>m.r);all.push(...ms);js.push({n:'Jornada '+(j+1),m:ms});c=[c[0],c[5],...c.slice(1,5)]}
+    const tb=tabla(o,all),fin=all.every(m=>m.r);return{js,tb:[{n:'Clasificación',f:tb}],all,camp:fin?tb[0].p:null}}
+  const G=[[o[0],o[1],o[2]],[o[3],o[4],o[5]]],P3=[[0,1],[2,0],[1,2]],g=[];P3.forEach(([x,y],j)=>{const ms=G.map((q,k)=>mt('g'+(j*2+k),q[x],q[y]));ab=ab&&ms.every(m=>m.r);g.push(...ms)});
+  ab=true;const tb=G.map((q,k)=>({n:'Grupo '+'AB'[k],f:tabla(q,g.filter((_,i)=>i%2===k)),fin:g.filter((_,i)=>i%2===k).every(m=>m.r)})),ps=(k,i)=>tb[k].fin?tb[k].f[i].p:null;
+  const s0=mt('s0',ps(0,0),ps(1,1),'1.º del grupo A','2.º del grupo B'),s1=mt('s1',ps(1,0),ps(0,1),'1.º del grupo B','2.º del grupo A');
+  const f=mt('f',s0.r?gana(s0.r):null,s1.r?gana(s1.r):null,'Ganador semifinal 1','Ganador semifinal 2'),all=[...g,s0,s1,f];
+  return{js:[0,1,2].map(j=>({n:'Jornada '+(j+1),m:[g[j*2],g[j*2+1]]})).concat({n:'Semifinales',m:[s0,s1]},{n:'Final',m:[f]}),tb,all,camp:f.r?gana(f.r):null}}
+
+/* ---------- Torneo: guardado ----------
+   Con dos o más personas se comparte en Netlify con un código. Con una sola, se guarda en este móvil y no necesita conexión. */
+const API='/.netlify/functions/torneo';let TS={list:[],d:{},pend:[]};
+try{const x=JSON.parse(localStorage.getItem('tenis6_torneos')||'null');if(x&&Array.isArray(x.list)&&x.d&&Array.isArray(x.pend))TS=x}catch(e){}
+const saveT=()=>{try{localStorage.setItem('tenis6_torneos',JSON.stringify(TS))}catch(e){}};
+async function api(q){const c=new AbortController(),k=setTimeout(()=>c.abort(),12000);
+  try{const r=await fetch(typeof q==='string'?API+'?c='+q:API,typeof q==='string'?{cache:'no-store',signal:c.signal}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q),signal:c.signal});
+    const j=(r.headers.get('content-type')||'').includes('json')?await r.json():null;if(r.ok&&j)return j;const e=new Error(j?.error||'red');e.st=j?r.status:0;throw e}finally{clearTimeout(k)}}
+const okT=t=>t&&Array.isArray(t.hum)&&t.hum.length===6&&Array.isArray(t.ord)&&[...t.ord].sort().join()==='0,1,2,3,4,5'&&[0,1].includes(t.fmt)&&[0,1,2].includes(t.len)&&[0,1,2].includes(t.court)&&[0,1,2].includes(t.level)&&Number.isInteger(t.seed);
+function keepT(code,t,res){TS.d[code]={t,res:{...res}};for(const p of TS.pend)if(p.c===code&&!TS.d[code].res[p.id])TS.d[code].res[p.id]=p.r;TS.list=[code,...TS.list.filter(c=>c!==code)].slice(0,8);for(const c in TS.d)if(!TS.list.includes(c)&&!TS.pend.some(p=>p.c===c))delete TS.d[c];saveT()}
+const local=c=>c[0]==='L';
+let enviando=null;
+// Envía lo pendiente; si no hay red, se queda guardado para el siguiente intento
+function envia(){if(enviando)return enviando;if(!TS.pend.length)return Promise.resolve(true);
+  return enviando=(async()=>{try{for(const p of[...TS.pend]){try{const j=await api({op:'res',c:p.c,id:p.id,r:p.r});if(TS.d[p.c])TS.d[p.c].res[p.id]=j.r}catch(e){if(!e.st||e.st>=500)return false}TS.pend=TS.pend.filter(q=>q!==p);saveT()}return true}finally{enviando=null}})()}
+async function trae(code){if(local(code))return true;await envia();const j=await api(code);if(!okT(j.t))throw new Error('datos');keepT(code,j.t,j.res||{});return true}
+function anota(code,id,r){const x=TS.d[code];if(!x)return;x.res[id]=r;if(!local(code)&&!TS.pend.some(p=>p.c===code&&p.id===id))TS.pend.push({c:code,id,r});saveT();return local(code)?Promise.resolve(true):envia()}
+
+/* ---------- Torneo: pantallas ---------- */
+const TN={hum:[1,1,1,1,1,1],tf:1,tc:0,tp:0,tn:1};let tcode='',ttab=null,tcur=null,poll=0,woAsk=null;
+Object.assign(OPTS,{tf:T_IDS,tc:['Tierra','Hierba','Dura'],tp:OPTS.fmt,tn:OPTS.level});
+const stopPoll=()=>{clearInterval(poll);poll=0};
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
+function teclas(box,pre,max,get,set){box.replaceChildren(...['1','2','3','4','5','6','7','8','9','0','Borrar'].map(k=>{const b=el('button',k);b.id=pre+k;if(k==='Borrar')b.style.gridColumn='span 2';b.onclick=()=>{const v=get();if(k==='Borrar')set(v.slice(0,-1));else if(v.length<max)set(v+k)};return b}))}
+const showT=()=>{$('tTyped').textContent=tcode.padEnd(5,'·')};
+teclas($('tKeys'),'tk',5,()=>tcode,async v=>{tcode=v;showT();$('tMsg').textContent='';if(v.length===5){$('tMsg').textContent='Buscando el torneo…';try{await trae(v);if(tcode===v&&!$('tl').hidden)verT(v)}catch(e){if(tcode===v)$('tMsg').textContent=e.st===404?'No hay ningún torneo con ese código.':errT(e)}}});
+const errT=e=>e.st===0||e.st===undefined?(/^https?:$/.test(location.protocol)&&!window.Peer?'Los torneos con código solo funcionan en la web del juego. Aquí puedes jugar uno tú contra la máquina.':'Sin conexión con el servidor de torneos. Vuelve a intentarlo.'):'El servidor de torneos ha dado un error. Vuelve a intentarlo.';
+const nomT=c=>local(c)?'Torneo contra la máquina':'Torneo '+c;
+function lobbyT(){TM=null;stopPoll();tcode='';showT();$('tMsg').textContent='';fill();
+  const l=TS.list.filter(c=>TS.d[c]).slice(0,3);$('tList').replaceChildren(...(l.length?l.map((c,i)=>{const x=TS.d[c],q=cuadro(x.t,x.res),b=el('button',nomT(c)+' · '+(q.camp===null?q.all.filter(m=>m.r).length+' de '+q.all.length+' partidos':'ganó '+PEOPLE[q.camp].n));b.id='tl'+i;b.onclick=()=>verT(c);return b}):[el('p','Todavía no tienes ninguno en este móvil.')]));screen('tl')}
+function nuevoT(){if(!TN.hum[cfg.me])TN.hum[cfg.me]=1;$('tnMsg').textContent=TN.hum.filter(Boolean).length>1?'Se compartirá con un código.':'Solo juegas tú: se guarda en este móvil y no necesita conexión.';
+  $('tHum').replaceChildren(...PEOPLE.map((o,i)=>{const b=el('button'),s=el('b');s.style.setProperty('--c',o.c);b.append(s,o.n,el('small',i===cfg.me?'Tú':TN.hum[i]?'Persona':'Máquina'));b.id='th'+i;b.setAttribute('aria-pressed',!!TN.hum[i]);b.onclick=()=>{if(i===cfg.me)return;TN.hum[i]=1-TN.hum[i];nuevoT();$('th'+i).focus()};return b}));
+  for(const k of['tf','tc','tp','tn']){const g=document.querySelector(`.seg[data-k=${k}]`);g.replaceChildren(...OPTS[k].map((t,i)=>{const b=el('button',k==='tf'?t+(i?' (9 partidos)':' (15 partidos)'):t);b.id=k+i;b.setAttribute('aria-pressed',TN[k]===i);b.onclick=()=>{TN[k]=i;nuevoT();$(k+i).focus()};return b}))}
+  screen('tn')}
+$('tMake').onclick=async()=>{const ord=[0,1,2,3,4,5];for(let i=5;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]]}
+  const t={fmt:TN.tf,len:TN.tp,court:TN.tc,level:TN.tn,hum:[...TN.hum],ord,seed:Math.floor(Math.random()*2147483647)};
+  if(t.hum.filter(Boolean).length<2){const c='L'+Date.now().toString(36);keepT(c,t,{});return verT(c)}
+  $('tMake').disabled=true;$('tnMsg').textContent='Creando…';try{const j=await api({op:'new',t});if(!/^\d{5}$/.test(j.code))throw new Error('datos');keepT(j.code,t,{});verT(j.code)}catch(e){$('tnMsg').textContent=errT(e)}$('tMake').disabled=false};
+const marca=r=>r.wo?'No presentado':r.h.map(s=>s.join('-')).join(', ');
+function verT(code){TM=null;closeRoom();tcur=code;ttab=null;woAsk=null;$('tvMsg').textContent='';pintaT();screen('tv');stopPoll();if(!local(code)){refresca();poll=setInterval(refresca,8000)}}
+async function refresca(){const c=tcur;if($('tv').hidden||document.hidden)return;try{await trae(c);if(tcur===c&&!$('tv').hidden){$('tvMsg').textContent='';pintaT()}}catch(e){if(tcur===c)$('tvMsg').textContent='Sin conexión: puede que falten resultados.'}}
+function pintaT(){
+  const x=TS.d[tcur];if(!x)return lobbyT();const{t,res}=x,q=cuadro(t,res),yo=cfg.me,mio=q.all.find(m=>!m.r&&m.a!==null&&m.b!==null&&(m.a===yo||m.b===yo));
+  if(ttab===null){const i=q.js.findIndex(j=>mio?j.m.includes(mio):j.m.some(m=>!m.r));ttab=i<0?q.js.length-1:i}
+  $('tvT').textContent=nomT(tcur);
+  $('tvSub').replaceChildren(el('b',q.camp!==null?'Gana el torneo '+PEOPLE[q.camp].n+'. ':''),T_IDS[t.fmt]+' · '+COURTS[t.court].n+' · '+OPTS.fmt[t.len].toLowerCase()+(t.hum[yo]?' · juegas como '+PEOPLE[yo].n:' · '+PEOPLE[yo].n+' no juega este torneo'));
+  const pb=$('tvPlay');pb.hidden=!(mio&&t.hum[yo]);if(!pb.hidden){pb.textContent='Jugar contra '+PEOPLE[mio.a===yo?mio.b:mio.a].n;pb.onclick=()=>prepara(mio)}
+  $('tvTabs').style.setProperty('--n',q.js.length);$('tvTabs').replaceChildren(...q.js.map((j,i)=>{const b=el('button',j.n);b.id='tt'+i;b.setAttribute('aria-pressed',i===ttab);b.onclick=()=>{ttab=i;woAsk=null;pintaT();$('tt'+i).focus()};return b}));
+  $('tvTab').replaceChildren(...q.tb.map(g=>{const T=el('table'),h=el('tr');for(const c of[g.n,'PJ','PG','Juegos','Dif.'])h.append(el('th',c));T.append(h);g.f.forEach((f,i)=>{const r=el('tr',undefined,(f.p===yo?'yo ':'')+(g.fin&&i<2?'pasa':'')),d=f.jf-f.jc;for(const c of[PEOPLE[f.p].n+(t.hum[f.p]?'':' (máq.)'),f.j,f.g,f.jf+'-'+f.jc,(d>0?'+':d<0?'−':'')+Math.abs(d)])r.append(el('td',c));T.append(r)});return T}));
+  $('tvM').replaceChildren(...q.js[ttab].m.map(m=>{const mine=m.a===yo||m.b===yo,d=el('div',undefined,'mt'+(mine?' yo':'')),s=el('span'),n=(p,l)=>p===null?l:PEOPLE[p].n,w=m.r?gana(m.r):null;
+    s.append(n(m.a,m.la)+' – '+n(m.b,m.lb));s.append(el('small',m.r?'Gana '+PEOPLE[w].n+' · '+marca(m.r)+(m.r.sim?' · simulado':''):m.a===null||m.b===null?'Por decidir':'Pendiente'));d.append(s);
+    // no presentado: solo lo puede pedir quien juega el partido contra otra persona, y con confirmación
+    if(!m.r&&mine&&t.hum[yo]&&m.a!==null&&m.b!==null&&t.hum[m.a]&&t.hum[m.b]){const b=el('button',woAsk===m.id?'¿Seguro? Me das por ganador':'No se presenta');b.id='wo'+m.id;b.onclick=async()=>{if(woAsk!==m.id){woAsk=m.id;return pintaT()}woAsk=null;const k=m.a===yo?0:1,st=t.len===0?[3,0]:[6,0],v=k?[st[1],st[0]]:st;const p=anota(tcur,m.id,{a:m.a,b:m.b,h:t.len===2?[v,v]:[v],wo:1});ttab=null;pintaT();avisa(await p)};d.append(b)}
+    return d}));
+}
+const avisa=ok=>{if(!$('tv').hidden){pintaT();$('tvMsg').textContent=ok?'':'Resultado guardado en este móvil. Se enviará cuando haya conexión.'}};
+function prepara(m){const x=TS.d[tcur],yo=cfg.me,ri=m.a===yo?m.b:m.a;stopPoll();TM={c:tcur,id:m.id,a:m.a,b:m.b,red:!!x.t.hum[ri],o:{court:x.t.court,fmt:x.t.len,level:x.t.level,rival:ri}};mode='tor';fill();screen('s2')}
+async function salaT(){const s=TM,host=s.a===cfg.me;$('code').textContent='';$('netGo').hidden=$('mkCode').hidden=$('joinBox').hidden=true;$('netH').hidden=true;$('netT').textContent=PEOPLE[s.a].n+' – '+PEOPLE[s.b].n;netMsg('Conectando…');screen('net');if(await openRoom('t'+s.c+'-'+s.id,host)&&TM===s)netUI()}
+function finT(){const s=TM,k=s.a===cfg.me;return anota(s.c,s.id,{a:s.a,b:s.b,h:M.hist.map(h=>k?[h[0],h[1]]:[h[1],h[0]]),wo:0})}
+addEventListener('online',()=>{if(TS.pend.length)envia()});setTimeout(()=>{if(TS.pend.length)envia()},3000);
+
 /* ---------- Pantallas ---------- */
 const call=t=>{$('call').textContent=t},info=t=>{$('info').textContent=t},netMsg=t=>{$('netMsg').textContent=t};
 let mode='ai';
@@ -792,22 +908,22 @@ function press(k,i){cfg[k]=i;if(k==='me'){cfg.thumb=PEOPLE[i].hand>0?1:0;if(cfg.
 function fill(){
   const act=document.activeElement?.id;
   document.querySelectorAll('.people').forEach((box,bi)=>{const k=box.dataset.k;box.replaceChildren(...PEOPLE.map((o,i)=>{const b=document.createElement('button'),s=document.createElement('b'),m=document.createElement('small');
-    s.style.setProperty('--c',o.c);m.textContent=o.hand>0?'Mano derecha':'Mano izquierda';b.append(s,o.n,m);b.id=(box.closest('#first')?'f':'')+k+i;b.setAttribute('aria-pressed',cfg[k]===i);
+    s.style.setProperty('--c',o.c);m.textContent=o.hand>0?'Mano derecha':'Mano izquierda';b.append(s,o.n,m);b.id=(box.closest('#first')?'f':box.closest('#tl')?'t':'')+k+i;b.setAttribute('aria-pressed',cfg[k]===i);
     if(k==='rival'&&i===cfg.me)b.disabled=true;b.onclick=()=>press(k,i);return b}))});
-  document.querySelectorAll('.seg').forEach(g=>{const k=g.dataset.k;g.replaceChildren(...OPTS[k].map((t,i)=>{const b=document.createElement('button');b.id=k+i;b.textContent=t;b.setAttribute('aria-pressed',cfg[k]===i);b.onclick=()=>press(k,i);return b}))});
+  document.querySelectorAll('.seg').forEach(g=>{const k=g.dataset.k;if(k in TN)return;g.replaceChildren(...OPTS[k].map((t,i)=>{const b=document.createElement('button');b.id=k+i;b.textContent=t;b.setAttribute('aria-pressed',cfg[k]===i);b.onclick=()=>press(k,i);return b}))});
   $('courts').replaceChildren(...COURTS.map((c,i)=>{const b=document.createElement('button'),s=document.createElement('b'),d=document.createElement('span'),m=document.createElement('small');s.style.setProperty('--c',c.inn);s.style.setProperty('--o',c.out);m.textContent=c.d;d.append(c.n,m);b.append(s,d);b.id='court'+i;b.setAttribute('aria-pressed',cfg.court===i);b.onclick=()=>press('court',i);return b}));
   $('skTxt').textContent=SKILLS[cfg.sk].d;
-  const net=mode==='net';$('rivBox').hidden=$('lvBox').hidden=net;$('play').textContent=net?'Continuar':'Jugar';$('fmtT').textContent=net?'Partido (vale lo que elija quien lo crea)':'Partido';$('courtT').textContent=net?'Pista (vale la que elija quien crea el partido)':'Pista';
+  const net=mode==='net',tor=mode==='tor'&&!!TM;$('courtBox').hidden=tor;$('s2T').textContent=tor?'Habilidad':'Pista y habilidad';$('rivBox').hidden=$('lvBox').hidden=net;$('play').textContent=net?'Continuar':'Jugar';$('fmtT').textContent=net?'Partido (vale lo que elija quien lo crea)':'Partido';$('courtT').textContent=net?'Pista (vale la que elija quien crea el partido)':'Pista';
   if(act)$(act)?.focus();
 }
 function showGame(){screen('');$('hud').hidden=false;$('score').hidden=false;$('tut').hidden=true;$('pause').hidden=false;$('pause').textContent=N?'Menú':'Pausa';call('');info('')}
 function start(old){
-  closeRoom();N=T=hawk=null;demo=false;paused=false;setCourt(cfg.court);
-  P=[mk(cfg.me,1,false,cfg.sk),mk(cfg.rival,-1,true,old?old.sk:Math.floor(Math.random()*SKILLS.length))];marks.length=0;
+  closeRoom();N=T=hawk=null;demo=false;paused=false;setCourt(opt('court'));
+  P=[mk(cfg.me,1,false,cfg.sk),mk(opt('rival'),-1,true,old?old.sk:Math.floor(Math.random()*SKILLS.length))];marks.length=0;
   newMatch(0);if(old)M=old.M;showGame();setupServe();
 }
 function home(){
-  closeRoom();N=T=hawk=null;demo=true;paused=false;setCourt(cfg.court);P=[mk(cfg.me,1,true),mk(cfg.rival,-1,true)];newMatch();marks.length=0;setupServe();
+  TM=null;stopPoll();closeRoom();N=T=hawk=null;demo=true;paused=false;setCourt(cfg.court);P=[mk(cfg.me,1,true),mk(cfg.rival,-1,true)];newMatch();marks.length=0;setupServe();
   $('hello').textContent='Tenis con un dedo para golpear y otro para correr.';$('hud').hidden=true;screen(cfg.seen?'home':'first');fill();
 }
 function pause(on){if(!N)paused=on;joy.on=false;joy.id=sw.id=null;joy.dx=joy.dy=0;screen(on?'stop':'');$('pause').hidden=on;$('stopT').textContent=N?'Menú':'Pausa';
@@ -815,29 +931,31 @@ function pause(on){if(!N)paused=on;joy.on=false;joy.id=sw.id=null;joy.dx=joy.dy=
 function finish(){
   pause(true);const w=M.over;$('stopT').textContent='Gana '+who(w).n;$('stopP').textContent=who(0).n+' – '+who(1).n+': '+M.hist.map(h=>h.join('-')).join(', ');$('resume').textContent='Jugar otra vez';
   if(N&&!sess?.host){$('resume').hidden=true;$('stopP').textContent+='. Si quien creó el partido pide la revancha, empezará sola.'}
+  if(TM){$('resume').hidden=false;$('resume').textContent='Ver el torneo';$('stopP').textContent=$('stopP').textContent.replace('. Si quien creó el partido pide la revancha, empezará sola.','');finT()}
 }
 $('goAI').onclick=()=>{mode='ai';fill();screen('s1')};$('goNet').onclick=()=>{mode='net';fill();screen('s1')};
 $('goTut').onclick=$('doT').onclick=()=>{wake();tutorial()};$('goSet').onclick=()=>screen('set');
 $('skipT').onclick=()=>{cfg.seen=true;save();screen('home')};
 $('next').onclick=()=>screen('s2');
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>screen(b.dataset.go));
-$('play').onclick=()=>{wake();if(mode==='ai')return start();typed='';showTyped();$('code').textContent='';$('netGo').hidden=true;$('mkCode').hidden=false;$('joinBox').hidden=false;netMsg('');screen('net')};
-$('netBack').onclick=()=>{closeRoom();screen('s2')};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>b.dataset.go==='tl'?lobbyT():screen(b.dataset.go));
+$('s2B').onclick=()=>TM?verT(TM.c):screen('s1');$('goTor').onclick=lobbyT;$('tNew').onclick=nuevoT;$('tvBack').onclick=lobbyT;
+$('play').onclick=()=>{wake();if(TM)return TM.red?salaT():start();if(mode==='ai')return start();$('netH').hidden=false;$('netT').textContent='Partido online';typed='';showTyped();$('code').textContent='';$('netGo').hidden=true;$('mkCode').hidden=false;$('joinBox').hidden=false;netMsg('');screen('net')};
+$('netBack').onclick=()=>{closeRoom();if(TM)verT(TM.c);else screen('s2')};
 let typed='';const showTyped=()=>{$('typed').textContent=typed.padEnd(4,'·')};
 $('keys').replaceChildren(...['1','2','3','4','5','6','7','8','9','0','Borrar'].map(k=>{const b=document.createElement('button');b.id='key'+k;b.textContent=k;if(k==='Borrar')b.style.gridColumn='span 2';
   b.onclick=async()=>{if(k==='Borrar'){typed=typed.slice(0,-1);closeRoom();netMsg('')}else if(typed.length<4){typed+=k}showTyped();if(typed.length===4&&!sess){$('code').textContent='';netMsg('Conectando…');if(await openRoom(typed,false))setTimeout(()=>{if(sess&&!sess.started&&!$('net').hidden)netUI()},1500)}};return b}));
 $('mkCode').onclick=async()=>{$('mkCode').hidden=true;$('joinBox').hidden=true;netMsg('Conectando…');if(await openRoom(String(1000+Math.floor(Math.random()*9000)),true))netUI();else{$('mkCode').hidden=false;$('joinBox').hidden=false}};
 $('netGo').onclick=()=>{wake();hostStart()};
 $('pause').onclick=()=>{if(T){cfg.seen=true;save();home()}else pause(true)};
-$('resume').onclick=()=>{wake();if(M.over===null)return pause(false);if(!N)return start();if(N.gone){$('stopP').textContent='Tu rival ha salido de la sala.';return}hostStart()};
+$('resume').onclick=()=>{wake();if(M.over===null)return pause(false);if(TM){const c=TM.c;home();return verT(c)}if(!N)return start();if(N.gone){$('stopP').textContent='Tu rival ha salido de la sala.';return}hostStart()};
 $('quit').onclick=home;
 if(document.fullscreenEnabled){$('full').hidden=false;$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();await window.screen.orientation?.lock?.('landscape')}}catch(e){}}}
 document.fonts?.ready.then(()=>{if(cw)scene()});
 
 const boot=d=>{resize();home();if(d&&d.M&&d.M.over===null){Object.assign(cfg,d.cfg);start({M:d.M,sk:d.sk});pause(true)}requestAnimationFrame(frame)};
-const hot=window.claude?.hot;hot?.snapshot?.(()=>demo||N||T||!M?{}:{cfg:{...cfg},sk:P[1].sk,M:JSON.parse(JSON.stringify(M))});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>demo||N||T||TM||!M?{}:{cfg:{...cfg},sk:P[1].sk,M:JSON.parse(JSON.stringify(M))});
 // Acceso para las pruebas automáticas
-window.tenis={get s(){return{phase,tm,ball,P,M,S,demo,paused,N,T,hawk,sess,SF}},cfg,tick,lev,closest,path,swipe,toss,PEOPLE,SKILLS,COURTS,award,newMatch,step,launch,margin,K:{L,W,SB,MARK,R,LW,DT},setSF:i=>SF=COURTS[i],hawkTest:h=>{hawk=h},finPunto:()=>{phase='point';nextPoint()}};
+window.tenis={get s(){return{phase,tm,ball,P,M,S,demo,paused,N,T,hawk,sess,SF}},cfg,tick,lev,closest,path,swipe,toss,PEOPLE,SKILLS,COURTS,award,newMatch,cuadro,simula,gana,T:()=>TS,TM:()=>TM,step,launch,margin,K:{L,W,SB,MARK,R,LW,DT},setSF:i=>SF=COURTS[i],hawkTest:h=>{hawk=h},finPunto:()=>{phase='point';nextPoint()}};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>

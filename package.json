@@ -1,0 +1,8 @@
+{
+  "name": "alcarasers",
+  "private": true,
+  "description": "Dependencia de la función que guarda los torneos en Netlify",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  }
+}
