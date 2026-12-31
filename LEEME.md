@@ -1,0 +1,24 @@
+# Alcarasers
+
+Juego de tenis para móvil, en horizontal: contra la máquina y online entre dos.
+
+## Dónde está cada cosa
+- `index.html`: el juego completo. Es el fichero que se edita. Perfiles, niveles, pistas y habilidades están al principio del script («Datos editables»).
+- `web/`: lo que publica Netlify. No se edita a mano: lo genera `python3 preparar_web.py` (necesita Pillow).
+- `pruebas/`: comprobaciones automáticas (necesitan Playwright).
+
+## Publicar
+Netlify sirve `web/` (`netlify.toml`), sin construir nada. Cada cambio subido a `main` actualiza la web.
+
+## Online
+Los dos móviles se conectan directamente con PeerJS 1.5.5 y un código de cuatro cifras. El servidor público de PeerJS (`0.peerjs.com`) solo los pone en contacto. Quien recibe la bola decide el bote y el punto.
+
+## Pruebas
+- `node pruebas/reglas.js`: marcador, tutorial, pistas y ojo de halcón.
+- `node pruebas/botes.js`: exactitud del punto de bote y casos límite de línea.
+- `node pruebas/tactil.js h` y `node pruebas/tactil.js v`: toques en horizontal y en vertical.
+- `node pruebas/online.js 60 65`: dos móviles con 60 ms de retardo simulado. Con `WEB=nube` delante, usa la carpeta `web/` y el servidor público de PeerJS. Con menos de 60 segundos puede no llegar al mínimo de cuatro puntos.
+- `node pruebas/balance.js`: resultados por potencia, pista y habilidad.
+
+## Licencias
+PeerJS: MIT (`web/LICENCIA_peerjs.txt`). Tipografía Barlow Semi Condensed: SIL Open Font License 1.1, servida por Google Fonts.
