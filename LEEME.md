@@ -18,6 +18,7 @@ Los dos móviles se conectan directamente con PeerJS 1.5.5 y un código de cuatr
 - `node pruebas/botes.js`: exactitud del punto de bote y casos límite de línea.
 - `node pruebas/tactil.js h` y `node pruebas/tactil.js v`: toques en horizontal y en vertical.
 - `node pruebas/online.js 60 65`: dos móviles con 60 ms de retardo simulado. Con `WEB=nube` delante, usa la carpeta `web/` y el servidor público de PeerJS. Con menos de 60 segundos puede no llegar al mínimo de cuatro puntos.
+- `URL_REAL=https://alcarasers.netlify.app/ node pruebas/real.js`: comprueba la web publicada.
 - `node pruebas/balance.js`: resultados por potencia, pista y habilidad.
 
 ## Licencias
