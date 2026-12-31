@@ -1,0 +1,18 @@
+// Entrar en un partido cuando algo va mal. Uso: PEER=<puerto> node pruebas/sala.js [capturas]   (con servidor_peer.js en marcha)
+const {need,abrir,correr}=require('./comun'),out=process.argv[2],conf=x=>`window.PEER_CONF={host:'127.0.0.1',port:${+process.env.PEER},path:'/',secure:false,config:{iceServers:[]${x||''}}};
+ // «Salir» de la aplicación: página oculta y sin conexión con el servidor
+ (()=>{const W=WebSocket,l=[];let off=false;window.WebSocket=class extends W{constructor(u,p){super(off?'ws://127.0.0.1:1/':u,p);l.push(this)}};Object.defineProperty(document,'hidden',{get:()=>off});
+ window.salir=v=>{off=v;if(v)l.forEach(w=>w.close());document.dispatchEvent(new Event('visibilitychange'))}})()`;
+correr(async()=>{const a=await abrir({web:1}),b=await abrir({web:1,w:667,h:360}),foto=(p,n)=>out&&p.screenshot({path:`${out}/${n}.png`}),msg=p=>p.textContent('#jMsg');
+ const cabe=async(p,id)=>{const o=await p.evaluate(id=>{const e=document.getElementById(id);return e.scrollHeight-e.clientHeight},id);console.log(id,'sobra',o,'px');need(o<=12,'cabe la pantalla '+id)};
+ const crea=async()=>{const p=await a.pag(conf());if(await p.isVisible('#skipT'))await p.click('#skipT');await p.click('#goNet');await p.click('#onNew');await p.click('#next');await p.click('#court1');await p.click('#play');await p.waitForFunction(()=>/^\d{4}$/.test(document.getElementById('code').textContent));return[p,await p.textContent('#code')]};
+ const une=async(code,x)=>{const p=await b.pag(conf(x));if(await p.isVisible('#skipT'))await p.click('#skipT');await p.click('#goNet');await cabe(p,'on');await foto(p,'o_elige');await p.click('#onJoin');for(const d of code)await p.click('#key'+d);return p};
+ const uno=(async()=>{const[A,c]=await crea();await foto(A,'o_codigo');await A.evaluate(()=>salir(true));await A.waitForTimeout(1000);const B=await une(c);await B.waitForFunction(()=>/no hay ningún partido abierto/.test(document.getElementById('jMsg').textContent),null,{timeout:15000});await cabe(B,'jc');await foto(B,'o_buscando');
+  await A.waitForTimeout(3000);const t=Date.now();await A.evaluate(()=>salir(false));await B.waitForSelector('#jn:not([hidden])',{timeout:12000});need(true,`el creador sale a mandar el código y vuelve: entra solo a los ${((Date.now()-t)/1000).toFixed(1)} s`);
+  need(await B.isDisabled('#jnGo')&&/elige otro/.test(await B.textContent('#jnSub')),'mismo jugador que el creador: pide otro');await B.click('#jme5');await B.click('#jsk3');await cabe(B,'jn');await foto(B,'o_unirse');need(/Hierba/.test(await B.textContent('#jnSub')),'ve la pista del creador');
+  await B.click('#jnGo');await foto(B,'o_espera');await A.waitForSelector('#netGo:not([hidden])');await foto(A,'o_empezar');
+  await B.click('#netBack');await A.waitForSelector('#netGo',{state:'hidden'});await B.click('#jnGo');
+  const C=await une(c);await C.waitForFunction(()=>/ya tiene dos/.test(document.getElementById('jMsg').textContent),null,{timeout:12000});need(await C.isVisible('#jc'),'un tercero no entra');await C.close();
+  await A.click('#netGo');await B.waitForFunction(()=>tenis.s.N&&tenis.s.SF===tenis.COURTS[1]);await A.waitForFunction(()=>tenis.s.P[1].id===5&&tenis.s.P[1].sk===3);need(true,'empieza con la pista del creador y el jugador y la habilidad del otro')})();
+ const dos=(async()=>{const[,c]=await crea(),B=await une(c,",iceTransportPolicy:'relay'");await B.waitForFunction(()=>/encontrado/.test(document.getElementById('jMsg').textContent),null,{timeout:12000});await B.waitForFunction(()=>/no consiguen conectarse/.test(document.getElementById('jMsg').textContent),null,{timeout:25000});need(true,'si los móviles no enlazan, lo dice en vez de «no hay partido»')})();
+ await Promise.all([uno,dos]);await a.fin();await b.fin()});

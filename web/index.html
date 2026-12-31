@@ -61,7 +61,7 @@ h3{font-size:16px;font-weight:700;margin:8px 0 4px}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
 #skTxt{margin:6px 0 0;min-height:22px}
 #code{font-size:58px;line-height:1.1;font-weight:700;letter-spacing:.12em;font-variant-numeric:tabular-nums;margin:2px 0}
-#keys{margin-top:6px}#netMsg,.msg{margin:8px 0 0;min-height:22px;font-weight:600}
+#onOp{margin:10px 0}#onOp button{min-height:104px;font-size:20px;padding:10px 14px}#onOp small{display:block;font-size:15px;font-weight:500;margin-top:4px;color:inherit}#jnSub{margin:4px 0 0}#netGo,#mkCode{margin-top:10px}#keys{margin-top:6px}#netMsg,.msg{margin:8px 0 0;min-height:22px;font-weight:600}
 #typed,.typed{font-size:34px;line-height:44px;font-weight:700;letter-spacing:.2em;background:var(--soft);border-radius:7px;text-align:center;height:44px;font-variant-numeric:tabular-nums}
 #tList button{display:block;width:100%;margin-bottom:6px;text-align:left}#tHum small{font-size:14px}
 .msg:empty{display:none}#tvSub{margin:4px 0 6px}#tvSub b{color:var(--go)}#tvTabs button{min-height:40px;padding:2px 4px;font-size:15px}
@@ -94,7 +94,7 @@ h3{font-size:16px;font-weight:700;margin:8px 0 4px}
   <div class="row" style="margin-top:12px"><button id="skipT">Saltar</button><button class="go" id="doT">Empezar el tutorial</button></div>
 </div></div>
 <div class="sheet" id="s1" hidden><div>
-  <div class="bar"><button data-go="home">Volver</button><h2>Jugadores</h2><button class="go" id="next">Siguiente</button></div>
+  <div class="bar"><button id="s1B">Volver</button><h2>Jugadores</h2><button class="go" id="next">Siguiente</button></div>
   <h3>¿Quién eres?</h3><div class="grid people" style="--n:6" data-k="me"></div>
   <div id="rivBox"><h3>Rival, lo lleva la máquina</h3><div class="grid people" style="--n:6" data-k="rival"></div></div>
   <div class="cols"><div id="lvBox"><h3>Nivel</h3><div class="grid seg" style="--n:3" data-k="level"></div></div>
@@ -106,18 +106,32 @@ h3{font-size:16px;font-weight:700;margin:8px 0 4px}
   <h3>Tu habilidad para este partido, solo una</h3><div class="grid seg" style="--n:4" data-k="sk"></div>
   <p id="skTxt"></p>
 </div></div>
+<div class="sheet" id="on" hidden><div>
+  <div class="bar"><button data-go="home">Volver</button><h2>Partido online</h2></div>
+  <div class="grid" id="onOp" style="--n:2"><button class="go" id="onNew">Crear un partido<small>Eliges la pista y la duración, y te sale un código</small></button><button class="go" id="onJoin">Unirme a un partido<small>Con el código que te han dado</small></button></div>
+  <p>Se juega siempre en la pista de quien crea el partido, y con la duración que haya elegido. El otro solo necesita el código.</p>
+</div></div>
+<div class="sheet" id="jc" hidden><div>
+  <div class="bar"><button id="jcB">Volver</button><h2>Unirme a un partido</h2></div>
+  <div class="cols"><div><h3>Código del partido, cuatro cifras</h3><div id="typed"></div><p id="jMsg" class="msg" role="status"></p></div>
+  <div><div class="grid" id="keys" style="--n:4"></div></div></div>
+  <p>Si tu código tiene cinco cifras, es de un torneo: entra por «Torneo» en el inicio.</p>
+</div></div>
+<div class="sheet" id="jn" hidden><div>
+  <div class="bar"><button id="jnB">Volver</button><h2 id="jnT"></h2><button class="go" id="jnGo">Entrar</button></div>
+  <p id="jnSub"></p>
+  <h3>¿Quién eres?</h3><div class="grid people" style="--n:6" data-k="me"></div>
+  <h3>Tu habilidad para este partido, solo una</h3><div class="grid seg" style="--n:4" data-k="sk"></div>
+</div></div>
 <div class="sheet" id="net" hidden><div>
   <div class="bar"><button id="netBack">Volver</button><h2 id="netT">Partido online</h2></div>
-  <div class="cols">
-    <div><h3 id="netH">Crea un partido</h3><button class="go" id="mkCode" style="width:100%">Crear código</button><div id="code"></div><p id="netMsg" role="status"></p><button class="go" id="netGo" style="width:100%" hidden>Empezar</button></div>
-    <div id="joinBox"><h3>O únete con un código</h3><div id="typed"></div><div class="grid" id="keys" style="--n:4"></div></div>
-  </div>
+  <div id="code"></div><p id="netMsg" role="status"></p><button class="go" id="mkCode" style="width:100%" hidden>Volver a intentarlo</button><button class="go" id="netGo" style="width:100%" hidden>Empezar</button>
 </div></div>
 <div class="sheet" id="tl" hidden><div>
   <div class="bar"><button data-go="home">Volver</button><h2>Torneo de los seis</h2><button class="go" id="tNew">Crear torneo</button></div>
   <h3>¿Quién eres?</h3><div class="grid people" style="--n:6" data-k="me"></div>
   <div class="cols"><div><h3>Tus torneos</h3><div id="tList"></div></div>
-  <div><h3>Entrar con el código de un torneo</h3><div id="tTyped" class="typed"></div><div class="grid" id="tKeys" style="--n:6;margin-top:6px"></div></div></div>
+  <div><h3>Entrar con el código de un torneo, cinco cifras</h3><div id="tTyped" class="typed"></div><div class="grid" id="tKeys" style="--n:6;margin-top:6px"></div></div></div>
   <p id="tMsg" class="msg" role="status"></p>
 </div></div>
 <div class="sheet" id="tn" hidden><div>
@@ -739,33 +753,40 @@ function wake(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.res
 let roomNs=null,sess=null;
 // Fuera de claude.ai (Netlify): conexión directa entre los dos móviles con PeerJS, con las mismas llamadas que la sala de claude.ai.
 // El servidor de PeerJS solo los pone en contacto. window.PEER_CONF permite usar otro servidor.
-const webNs=()=>window.Peer?{join:(name,host)=>new Promise((ok,no)=>{
+const webNs=()=>window.Peer?{join:(name,host,tell=()=>{})=>new Promise((ok,no)=>{
   const id=host?name:name+'-'+Math.random().toString(36).slice(2,10),peer=new Peer(id,window.PEER_CONF||{}),links=new Map(),states=new Map(),cbs=new Set();
-  let me={},seq=0,timer=0,open=false,dead=false,retry=0;
+  let me={},seq=0,timer=0,open=false,dead=false,retry=0,cur=null,found=false,hid=0;
   const fire=()=>{const l=[{peer:id,sameTab:true,presence:me}];for(const[k,v]of states)if(v.o)l.push({peer:k,sameTab:false,presence:v.o});for(const f of[...cbs])f({peers:l})};
   const send=()=>{if(timer||dead)return;timer=setTimeout(()=>{timer=0;const m={n:++seq,o:me};for(const c of links.values())if(c.open&&!(c.dataChannel?.bufferedAmount>65536))c.send(m)},33)};
   const wire=c=>{const k=c.peer;
-    c.on('open',()=>{links.get(k)?.close();links.set(k,c);states.set(k,{n:0,o:null});send()});
+    c.on('open',()=>{links.get(k)?.close();links.set(k,c);states.set(k,{n:0,o:null});clearTimeout(c.lim);send()});
     c.on('data',m=>{const v=states.get(k);if(links.get(k)!==c||!v||!m||typeof m!=='object'||!(m.n>v.n)||!m.o||typeof m.o!=='object')return;v.n=m.n;v.o=m.o;fire()});
-    const bye=()=>{if(links.get(k)!==c)return;links.delete(k);states.delete(k);fire();if(!host)again(1000)};c.on('close',bye);c.on('error',bye)};
-  const dial=()=>{if(dead||host||links.size)return;if(peer.disconnected)return again(1500);wire(peer.connect(name,{reliable:false,serialization:'json'}));again(6000)};
+    const bye=()=>{if(!c.did&&cur===c){cur=null;tell('fallo');again(1500)}if(links.get(k)!==c)return;links.delete(k);states.delete(k);fire();if(!host)again(1000)};c.on('open',()=>{c.did=true});c.on('close',bye);c.on('error',bye)};
+  const dial=()=>{if(dead||host||links.size)return;if(peer.disconnected)return again(1500);
+    if(cur&&!cur.did){const c=cur;cur=null;c.close();if(found)tell('fallo')} // la otra parte contestó, pero los móviles no enlazan
+    wire(cur=peer.connect(name,{reliable:false,serialization:'json'}));again(15000)};
+  // Saber si el partido existe aunque la conexión todavía no esté hecha
+  const mira=setInterval(()=>{if(!found&&cur?.peerConnection?.remoteDescription){found=true;if(!links.size)tell('hay')}},300);
+  // Al cambiar de aplicación el móvil corta la conexión con el servidor: al volver se rehace enseguida
+  const vuelve=()=>{if(document.hidden){hid=performance.now();return}if(dead||!open||links.size||peer.destroyed)return;
+    if(!peer.disconnected&&performance.now()-hid>3000)peer.disconnect();if(peer.disconnected)peer.reconnect();if(!host){cur=null;again(1200)}};document.addEventListener('visibilitychange',vuelve);
   const again=ms=>{clearTimeout(retry);if(!dead&&!host)retry=setTimeout(dial,ms)};
-  const stop=()=>{dead=true;clearTimeout(retry);clearTimeout(timer);clearTimeout(limit);cbs.clear();peer.destroy()};
+  const stop=()=>{dead=true;clearTimeout(retry);clearTimeout(timer);clearTimeout(limit);clearInterval(mira);document.removeEventListener('visibilitychange',vuelve);cbs.clear();peer.destroy()};
   const limit=setTimeout(()=>{if(!open){stop();no(new Error('sin-servidor'))}},9000);
   peer.on('open',()=>{if(open)return;open=true;clearTimeout(limit);dial();ok({name,presence:async o=>{me={...me};for(const k in o)o[k]===null?delete me[k]:me[k]=o[k];send();if(!timer)fire()},
     onPeers:f=>{cbs.add(f);queueMicrotask(fire);return()=>cbs.delete(f)},leave:async()=>stop()})});
-  peer.on('connection',c=>{if(host&&links.size<4)wire(c);else c.close()});
+  peer.on('connection',c=>{if(host&&links.size<4){wire(c);if(!links.size)tell('entra');c.lim=setTimeout(()=>{if(!c.did&&!links.size)tell('fallo')},15000)}else c.close()});
   peer.on('disconnected',()=>{if(!dead)setTimeout(()=>{if(!dead&&peer.disconnected&&!peer.destroyed)peer.reconnect()},1500)});
-  peer.on('error',e=>{if(!open){stop();no(new Error(e.type||'red'))}else if(e.type==='peer-unavailable')again(2500)});
+  peer.on('error',e=>{if(!open){stop();no(new Error(e.type||'red'))}else if(e.type==='peer-unavailable'){found=false;cur=null;tell('no');again(2000)}});
 })}:null;
 const roomReady=(async()=>{try{return roomNs=await window.claude?.use?.('room')||null}catch(e){return null}})();
 const fin=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):0,int=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
 async function openRoom(code,host){
   closeRoom();const s=sess={code,host,peer:null,room:null,st:null,started:null,seen:0};
-  let room;try{const ns=webNs()||roomNs||await Promise.race([roomReady,new Promise(r=>setTimeout(()=>r(null),9000))]);if(!ns)throw 0;room=await ns.join('alcarasers-'+code,host)}catch(e){if(sess===s){sess=null;netMsg(!window.Peer?'El online no está disponible aquí. Abre el juego desde claude.ai con tu sesión iniciada y con permiso de acceso.':e.message==='unavailable-id'?'Ese código ya está en uso. Crea otro.':'No se ha podido conectar. Comprueba tu conexión y vuelve a intentarlo.')}return false}
+  let room;try{const ns=webNs()||roomNs||await Promise.race([roomReady,new Promise(r=>setTimeout(()=>r(null),9000))]);if(!ns)throw 0;room=await ns.join('alcarasers-'+code,host,i=>{s.info=i;if(sess===s&&!s.started)netUI()})}catch(e){if(sess===s){sess=null;netMsg(!window.Peer?'El online no está disponible aquí. Abre el juego desde claude.ai con tu sesión iniciada y con permiso de acceso.':e.message==='unavailable-id'?'Ese código ya está en uso. Crea otro.':'No se ha podido conectar. Comprueba tu conexión y vuelve a intentarlo.')}return false}
   if(sess!==s){room.leave().catch(()=>{});return false}
   s.room=room;s.put=o=>room.presence(o).catch(()=>{});
-  s.put({al:1,role:host?'h':'g',me:cfg.me,sk:cfg.sk});
+  s.put({al:1,role:host?'h':'g',me:cfg.me,sk:cfg.sk,...(host?{c:opt('court'),f:opt('fmt')}:{ok:TM?1:0})});if(!webNs())setTimeout(()=>{s.info=s.info||'no';if(sess===s&&!s.started)netUI()},3000);
   s.off=room.onPeers(c=>lobby(s,c.peers),()=>{if(sess===s)netMsg('Se ha cortado la conexión con la sala.')});
   return true;
 }
@@ -778,19 +799,25 @@ function lobby(s,peers){
   if(o){s.st=o.presence;s.seen=performance.now()}
   if(N&&s.started){if(o)N.recv(o.presence);else N.gone=true;if(o)N.gone=false}
   if(!s.host&&o){const g=o.presence.start;
-    if(o.presence.with&&mine&&o.presence.with!==mine.peer){netMsg('Ese partido ya tiene dos jugadores.');return}
+    if(o.presence.with&&mine&&o.presence.with!==mine.peer){if(!s.started){screen('jc');netMsg('Ese partido ya tiene dos jugadores.')}return}
     if(g&&typeof g==='object'&&Number.isInteger(g.id)&&g.id!==s.gid&&o.presence.with===mine?.peer){s.gid=g.id;startNet(s,{id:g.id,court:int(g.c,3),fmt:int(g.f,3),srv:int(g.s,2)?0:1});return}}
   if(!s.started||M.over!==null)netUI();
 }
-function netUI(){const s=sess,o=s&&s.st&&s.peer?s.st:null;$('netGo').hidden=true;if(!s||!s.room)return;
+function netUI(){const s=sess,o=s&&s.st&&s.peer?s.st:null;$('netGo').hidden=true;if(!s||!s.room)return;const mal='El partido existe, pero los dos móviles no consiguen conectarse. Probad los dos con la misma wifi. Sigo intentándolo…';
   if(TM){const ri=TM.o.rival; // partido de torneo: sin código, empieza solo cuando están los dos
-    if(!o)return netMsg(`Esperando a ${PEOPLE[ri].n}. Tiene que entrar en el torneo y pulsar «Jugar».`);
+    if(!o)return netMsg(s.info==='fallo'?mal:`Esperando a ${PEOPLE[ri].n}. Tiene que entrar en el torneo y pulsar «Jugar».`);
     if(int(o.me,6)!==ri)return netMsg(`Ha entrado ${PEOPLE[int(o.me,6)].n}, pero este partido es contra ${PEOPLE[ri].n}.`);
     netMsg('Los dos estáis listos. Empieza el partido…');if(s.host&&!s.started&&s.room)hostStart();return}
   if(s.host){$('code').textContent=s.code;
-    if(!o)return netMsg('Dale este código a tu rival. Esperando…');
-    const same=int(o.me,6)===cfg.me;netMsg(same?`Los dos habéis elegido a ${PEOPLE[cfg.me].n}. Uno tiene que cambiar.`:`${PEOPLE[int(o.me,6)].n} está en la sala.`);$('netGo').hidden=same;
-  }else netMsg(o?`En la sala de ${PEOPLE[int(o.me,6)].n}. Esperando a que empiece…`:'No hay ningún partido con ese código. Compruébalo o espera a que tu rival lo cree.')}
+    if(!o)return netMsg(s.info==='entra'?'Tu rival está entrando…':s.info==='fallo'?mal:'Dale este código a tu rival y deja el juego abierto. Si sales para mandárselo, vuelve aquí: hasta entonces no podrá entrar.');
+    const n=PEOPLE[int(o.me,6)].n,same=int(o.me,6)===cfg.me;if(o.ok===0)return netMsg('Tu rival ha entrado y está eligiendo jugador y habilidad.');
+    netMsg(same?`Los dos habéis elegido a ${n}. Uno tiene que cambiar.`:`${n} ya está en la sala. Puedes empezar.`);$('netGo').hidden=same;return}
+  if(s.started)return; // quien se une: código, luego jugador y habilidad, y a esperar
+  if(!o){if($('jc').hidden)screen('jc');return netMsg({no:`Ahora mismo no hay ningún partido abierto con el código ${s.code}. Quien lo creó tiene que estar en la pantalla del código. Sigo buscando…`,hay:'Partido encontrado. Conectando…',fallo:mal}[s.info]||'Buscando el partido…')}
+  const h=int(o.me,6),n=PEOPLE[h].n;if(cfg.me===h)s.listo=false;
+  $('jnT').textContent='Partido de '+n;$('jnSub').textContent=cfg.me===h?`${n} ya está en el partido: elige otro jugador.`:'Se juega en la pista de '+n+(Number.isInteger(o.c)?': '+COURTS[int(o.c,3)].n+' · '+OPTS.fmt[int(o.f,3)].toLowerCase():'')+'.';
+  $('jnGo').disabled=cfg.me===h;PEOPLE.forEach((_,i)=>{const b=$('jme'+i);if(b)b.disabled=i===h});
+  const id=s.listo?'net':'jn';if($(id).hidden)screen(id);netMsg(`En la sala de ${n}. Esperando a que empiece…`)}
 function hostStart(){const s=sess;if(!s||!s.peer)return;const g={id:(Date.now()%1e9)|0,c:opt('court'),f:opt('fmt'),s:Math.random()<.5?0:1};s.put({start:g});startNet(s,{id:g.id,court:g.c,fmt:g.f,srv:g.s})}
 function startNet(s,c){
   s.started=true;demo=false;paused=false;T=null;hawk=null;const o=s.st;
@@ -902,25 +929,25 @@ function pintaT(){
 }
 const avisa=ok=>{if(!$('tv').hidden){pintaT();$('tvMsg').textContent=ok?'':'Resultado guardado en este móvil. Se enviará cuando haya conexión.'}};
 function prepara(m){const x=TS.d[tcur],yo=cfg.me,ri=m.a===yo?m.b:m.a;stopPoll();TM={c:tcur,id:m.id,a:m.a,b:m.b,red:!!x.t.hum[ri],o:{court:x.t.court,fmt:x.t.len,level:x.t.level,rival:ri}};mode='tor';fill();screen('s2')}
-async function salaT(){const s=TM,host=s.a===cfg.me;$('code').textContent='';$('netGo').hidden=$('mkCode').hidden=$('joinBox').hidden=true;$('netH').hidden=true;$('netT').textContent=PEOPLE[s.a].n+' – '+PEOPLE[s.b].n;netMsg('Conectando…');screen('net');if(await openRoom('t'+s.c+'-'+s.id,host)&&TM===s)netUI()}
+async function salaT(){const s=TM,host=s.a===cfg.me;$('code').textContent='';$('netGo').hidden=$('mkCode').hidden=true;$('netT').textContent=PEOPLE[s.a].n+' – '+PEOPLE[s.b].n;netMsg('Conectando…');screen('net');if(await openRoom('t'+s.c+'-'+s.id,host)&&TM===s)netUI()}
 function finT(){const s=TM,k=s.a===cfg.me;return anota(s.c,s.id,{a:s.a,b:s.b,h:M.hist.map(h=>k?[h[0],h[1]]:[h[1],h[0]]),wo:0})}
 addEventListener('online',()=>{if(TS.pend.length)envia()});setTimeout(()=>{if(TS.pend.length)envia()},3000);
 
 /* ---------- Pantallas ---------- */
-const call=t=>{$('call').textContent=t},info=t=>{$('info').textContent=t},netMsg=t=>{$('netMsg').textContent=t};
+const call=t=>{$('call').textContent=t},info=t=>{$('info').textContent=t},netMsg=t=>{$('netMsg').textContent=$('jMsg').textContent=t};
 let mode='ai';
 function screen(id){for(const s of document.querySelectorAll('.sheet'))s.hidden=s.id!==id;$('app').className=id==='home'?'home':''}
 function setCourt(i){SF=COURTS[i];if(cw)scene()}
-function press(k,i){cfg[k]=i;if(k==='me'){cfg.thumb=PEOPLE[i].hand>0?1:0;if(cfg.rival===i)cfg.rival=(i+1)%6}if(k==='court')setCourt(i);save();fill()}
+function press(k,i){cfg[k]=i;if(k==='me'){cfg.thumb=PEOPLE[i].hand>0?1:0;if(cfg.rival===i)cfg.rival=(i+1)%6}if(k==='court')setCourt(i);save();fill();if(sess&&!sess.started&&sess.room){sess.put({me:cfg.me,sk:cfg.sk});netUI()}}
 function fill(){
   const act=document.activeElement?.id;
   document.querySelectorAll('.people').forEach((box,bi)=>{const k=box.dataset.k;box.replaceChildren(...PEOPLE.map((o,i)=>{const b=document.createElement('button'),s=document.createElement('b'),m=document.createElement('small');
-    s.style.setProperty('--c',o.c);m.textContent=o.hand>0?'Mano derecha':'Mano izquierda';b.append(s,o.n,m);b.id=(box.closest('#first')?'f':box.closest('#tl')?'t':'')+k+i;b.setAttribute('aria-pressed',cfg[k]===i);
+    s.style.setProperty('--c',o.c);m.textContent=o.hand>0?'Mano derecha':'Mano izquierda';b.append(s,o.n,m);b.id=(box.closest('#first')?'f':box.closest('#tl')?'t':box.closest('#jn')?'j':'')+k+i;b.setAttribute('aria-pressed',cfg[k]===i);
     if(k==='rival'&&i===cfg.me)b.disabled=true;b.onclick=()=>press(k,i);return b}))});
-  document.querySelectorAll('.seg').forEach(g=>{const k=g.dataset.k;if(k in TN)return;g.replaceChildren(...OPTS[k].map((t,i)=>{const b=document.createElement('button');b.id=k+i;b.textContent=t;b.setAttribute('aria-pressed',cfg[k]===i);b.onclick=()=>press(k,i);return b}))});
+  document.querySelectorAll('.seg').forEach(g=>{const k=g.dataset.k;if(k in TN)return;g.replaceChildren(...OPTS[k].map((t,i)=>{const b=document.createElement('button');b.id=(g.closest('#jn')?'j':'')+k+i;b.textContent=t;b.setAttribute('aria-pressed',cfg[k]===i);b.onclick=()=>press(k,i);return b}))});
   $('courts').replaceChildren(...COURTS.map((c,i)=>{const b=document.createElement('button'),s=document.createElement('b'),d=document.createElement('span'),m=document.createElement('small');s.style.setProperty('--c',c.inn);s.style.setProperty('--o',c.out);m.textContent=c.d;d.append(c.n,m);b.append(s,d);b.id='court'+i;b.setAttribute('aria-pressed',cfg.court===i);b.onclick=()=>press('court',i);return b}));
   $('skTxt').textContent=SKILLS[cfg.sk].d;
-  const net=mode==='net',tor=mode==='tor'&&!!TM;$('courtBox').hidden=tor;$('s2T').textContent=tor?'Habilidad':'Pista y habilidad';$('rivBox').hidden=$('lvBox').hidden=net;$('play').textContent=net?'Continuar':'Jugar';$('fmtT').textContent=net?'Partido (vale lo que elija quien lo crea)':'Partido';$('courtT').textContent=net?'Pista (vale la que elija quien crea el partido)':'Pista';
+  const net=mode==='net',tor=mode==='tor'&&!!TM;$('courtBox').hidden=tor;$('s2T').textContent=tor?'Habilidad':'Pista y habilidad';$('rivBox').hidden=$('lvBox').hidden=net;$('play').textContent=net?'Crear partido':'Jugar';$('courtT').textContent=net?'Pista, valdrá para los dos':'Pista';
   if(act)$(act)?.focus();
 }
 function showGame(){screen('');$('hud').hidden=false;$('score').hidden=false;$('tut').hidden=true;$('pause').hidden=false;$('pause').textContent=N?'Menú':'Pausa';call('');info('')}
@@ -940,18 +967,22 @@ function finish(){
   if(N&&!sess?.host){$('resume').hidden=true;$('stopP').textContent+='. Si quien creó el partido pide la revancha, empezará sola.'}
   if(TM){$('resume').hidden=false;$('resume').textContent='Ver el torneo';$('stopP').textContent=$('stopP').textContent.replace('. Si quien creó el partido pide la revancha, empezará sola.','');finT()}
 }
-$('goAI').onclick=()=>{mode='ai';fill();screen('s1')};$('goNet').onclick=()=>{mode='net';fill();screen('s1')};
+$('goAI').onclick=()=>{mode='ai';fill();screen('s1')};$('goNet').onclick=()=>screen('on');$('s1B').onclick=()=>screen(mode==='net'?'on':'home');
+$('onNew').onclick=()=>{mode='net';fill();screen('s1')};$('onJoin').onclick=()=>{closeRoom();fill();typed='';showTyped();netMsg('');screen('jc')};
 $('goTut').onclick=$('doT').onclick=()=>{wake();tutorial()};$('goSet').onclick=()=>screen('set');
 $('skipT').onclick=()=>{cfg.seen=true;save();screen('home')};
 $('next').onclick=()=>screen('s2');
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>b.dataset.go==='tl'?lobbyT():screen(b.dataset.go));
 $('s2B').onclick=()=>TM?verT(TM.c):screen('s1');$('goTor').onclick=lobbyT;$('tNew').onclick=nuevoT;$('tvBack').onclick=lobbyT;
-$('play').onclick=()=>{wake();if(TM)return TM.red?salaT():start();if(mode==='ai')return start();$('netH').hidden=false;$('netT').textContent='Partido online';typed='';showTyped();$('code').textContent='';$('netGo').hidden=true;$('mkCode').hidden=false;$('joinBox').hidden=false;netMsg('');screen('net')};
-$('netBack').onclick=()=>{closeRoom();if(TM)verT(TM.c);else screen('s2')};
+$('play').onclick=()=>{wake();if(TM)return TM.red?salaT():start();if(mode==='ai')return start();crea()};
+async function crea(){$('netT').textContent='Tu partido';$('code').textContent='';$('netGo').hidden=$('mkCode').hidden=true;netMsg('Conectando…');screen('net');if(await openRoom(String(1000+Math.floor(Math.random()*9000)),true))netUI();else if(!sess)$('mkCode').hidden=false}
+$('jcB').onclick=()=>{closeRoom();screen('on')};$('jnB').onclick=()=>{closeRoom();typed='';showTyped();netMsg('');screen('jc')};
+$('jnGo').onclick=()=>{wake();const s=sess;if(!s||!s.room)return;s.listo=true;s.put({ok:1});$('netT').textContent=$('jnT').textContent;$('code').textContent='';$('mkCode').hidden=true;netUI()};
+$('netBack').onclick=()=>{if(sess&&!sess.host&&!TM){sess.listo=false;sess.put?.({ok:0});return netUI()}closeRoom();if(TM)verT(TM.c);else screen('s2')};
 let typed='';const showTyped=()=>{$('typed').textContent=typed.padEnd(4,'·')};
 $('keys').replaceChildren(...['1','2','3','4','5','6','7','8','9','0','Borrar'].map(k=>{const b=document.createElement('button');b.id='key'+k;b.textContent=k;if(k==='Borrar')b.style.gridColumn='span 2';
-  b.onclick=async()=>{if(k==='Borrar'){typed=typed.slice(0,-1);closeRoom();netMsg('')}else if(typed.length<4){typed+=k}showTyped();if(typed.length===4&&!sess){$('code').textContent='';netMsg('Conectando…');if(await openRoom(typed,false))setTimeout(()=>{if(sess&&!sess.started&&!$('net').hidden)netUI()},1500)}};return b}));
-$('mkCode').onclick=async()=>{$('mkCode').hidden=true;$('joinBox').hidden=true;netMsg('Conectando…');if(await openRoom(String(1000+Math.floor(Math.random()*9000)),true))netUI();else{$('mkCode').hidden=false;$('joinBox').hidden=false}};
+  b.onclick=async()=>{if(k==='Borrar'){typed=typed.slice(0,-1);closeRoom();netMsg('')}else if(typed.length<4){typed+=k}showTyped();if(typed.length===4&&!sess){$('code').textContent='';netMsg('Conectando…');if(await openRoom(typed,false))netUI()}};return b}));
+$('mkCode').onclick=crea;
 $('netGo').onclick=()=>{wake();hostStart()};
 $('pause').onclick=()=>{if(T){cfg.seen=true;save();home()}else pause(true)};
 $('resume').onclick=()=>{wake();if(M.over===null)return pause(false);if(TM){const c=TM.c;home();return verT(c)}if(!N)return start();if(N.gone){$('stopP').textContent='Tu rival ha salido de la sala.';return}hostStart()};
