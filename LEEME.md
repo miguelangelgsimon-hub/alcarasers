@@ -19,10 +19,15 @@ Los dos móviles se conectan directamente con PeerJS 1.5.5 y un código de cuatr
 - Con una sola persona se guarda en su móvil y no necesita conexión.
 - Los partidos entre dos perfiles de la máquina no se juegan: su resultado es un sorteo al 50 %, igual en todos los móviles.
 
+## Jugadores y modo Realista
+- Aspecto y estilo de cada uno en `PEOPLE` (`index.html`): altura, piel, barba, ropa, manos en el revés (`rv`) y estilo (`es`, de la tabla `ESTILOS`). El estilo solo cambia cómo juega la máquina; la altura es solo visual.
+- «Realista» añade cansancio, inercia y apoyo. «Sencillo» los quita. En online y en torneos vale lo que eligió quien lo creó.
+
 ## Bailes
 Al acabar un partido baila quien gana. Cada jugador tiene el suyo en `b` de `PEOPLE` (`index.html`): `guitarra`, `robot`, `giro`, `disco`, `cosaco` o `luna`. Para cambiarlos basta con intercambiar esos nombres.
 
 ## Pruebas
+- `node pruebas/realismo.js estilos` (equilibrio entre estilos) y `node pruebas/realismo.js niveles 0|1` (dificultad en Sencillo o Realista).
 - `node pruebas/bailes.js`: posturas, y que baile quien gana.
 - `PEER=<puerto> node pruebas/sala.js`: entrar con código cuando el creador ha salido del juego, cuando los móviles no enlazan y cuando la sala está llena.
 - `npm install` y `node pruebas/torneo.js cuentas`, `servidor`, `solo`, `ausente` o `movil`. Esta última necesita `PEER=<puerto>` y `node pruebas/servidor_peer.js <puerto> <carpeta node_modules con peer>` en marcha.

@@ -11,11 +11,11 @@ export const IDS = [['r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9',
 
 export function validaTorneo(t) {
   if (!t || typeof t !== 'object') return null;
-  const { fmt, len, court, level, hum, ord, seed } = t;
-  if (!int(fmt, 0, 1) || !int(len, 0, 2) || !int(court, 0, 2) || !int(level, 0, 2) || !int(seed, 0, 2 ** 31 - 1)) return null;
+  const { fmt, len, court, level, hum, ord, seed, real = 0 } = t;
+  if (!int(fmt, 0, 1) || !int(len, 0, 2) || !int(court, 0, 2) || !int(level, 0, 2) || !int(real, 0, 1) || !int(seed, 0, 2 ** 31 - 1)) return null;
   if (!Array.isArray(hum) || hum.length !== 6 || !hum.every((v) => v === 0 || v === 1) || hum.filter(Boolean).length < 2) return null;
   if (!Array.isArray(ord) || [...ord].sort().join() !== '0,1,2,3,4,5') return null;
-  return { fmt, len, court, level, hum, ord, seed };
+  return { fmt, len, court, level, real, hum, ord, seed };
 }
 const setOk = (a, b, len) => { const w = Math.max(a, b), l = Math.min(a, b); return len === 0 ? w === 3 && l < 3 : (w === 6 && l <= 4) || (w === 7 && (l === 5 || l === 6)); };
 export function validaResultado(r, len) {
